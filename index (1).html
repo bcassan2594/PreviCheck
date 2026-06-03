@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PreviCheck — Calculadora Jubilatoria Argentina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f7f7f5;
+      --bg-tertiary: #f0efe9;
+      --text-primary: #1a1a18;
+      --text-secondary: #5a5a56;
+      --text-tertiary: #8a8a84;
+      --border: rgba(0,0,0,0.12);
+      --border-md: rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --shadow: 0 1px 4px rgba(0,0,0,0.06), 0 0 0 0.5px rgba(0,0,0,0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg-secondary: #252523;
+        --bg-tertiary: #2e2e2b;
+        --text-primary: #f0efe9;
+        --text-secondary: #a8a89e;
+        --text-tertiary: #6a6a62;
+        --border: rgba(255,255,255,0.1);
+        --border-md: rgba(255,255,255,0.2);
+        --shadow: 0 1px 4px rgba(0,0,0,0.3), 0 0 0 0.5px rgba(255,255,255,0.06);
+      }
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 0.5rem;
+    }
+    .app-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-lg);
+      background: var(--bg);
+      border: 0.5px solid var(--border-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+    }
+    .app-logo i { font-size: 22px; color: var(--text-secondary); }
+    .app-title { font-size: 22px; font-weight: 600; color: var(--text-primary); }
+    .app-sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+    .app-tagline {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      padding-left: 58px;
+      line-height: 1.6;
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg);
+      border-radius: var(--radius-xl);
+      border: 0.5px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+    }
+
+    /* Form grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    label.field-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    label.field-label i { font-size: 15px; }
+
+    select, input[type="number"], input[type="date"] {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8a84' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; }
+    select:focus, input:focus { outline: none; border-color: #4a7fe0; box-shadow: 0 0 0 3px rgba(74,127,224,0.12); }
+
+    /* Checkboxes */
+    .check-group { display: flex; flex-direction: column; gap: 6px; }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 8px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: background 0.12s, border-color 0.12s;
+      line-height: 1.4;
+    }
+    .check-item:hover { background: var(--bg-secondary); border-color: var(--border-md); }
+    .check-item.selected { background: var(--bg-secondary); border-color: var(--border-md); }
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      cursor: pointer;
+      accent-color: #4a7fe0;
+      border: none;
+      height: auto;
+      padding: 0;
+      background: none;
+    }
+
+    /* Button */
+    .btn-calcular {
+      width: 100%;
+      height: 42px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 0.5rem;
+      transition: background 0.15s;
+    }
+    .btn-calcular:hover { background: var(--bg-secondary); }
+    .btn-calcular i { font-size: 18px; }
+
+    /* Resultado */
+    .resultado { display: none; }
+    .resultado.visible { display: block; }
+
+    .semaforo-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 1.25rem 1.5rem;
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      border: 0.5px solid var(--border);
+      border-bottom: none;
+    }
+    .sem-verde { background: #f0faf4; border-color: #b8e0c6; }
+    .sem-amarillo { background: #fffbf0; border-color: #f0d896; }
+    .sem-rojo { background: #fdf2f2; border-color: #f0b8b8; }
+
+    @media (prefers-color-scheme: dark) {
+      .sem-verde { background: #0d2416; border-color: #1a5c35; }
+      .sem-amarillo { background: #2a2000; border-color: #5a4200; }
+      .sem-rojo { background: #2a0e0e; border-color: #5a1a1a; }
+    }
+
+    .dot {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dot i { font-size: 24px; color: #fff; }
+    .dot-verde { background: #2d8c4e; }
+    .dot-amarillo { background: #b37300; }
+    .dot-rojo { background: #a62c2c; }
+
+    .sem-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+    .sem-sub { font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
+
+    .details-panel {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+      padding: 0 1.5rem 1.5rem;
+    }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; padding: 1rem 0 0; }
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .badge-green { background: #dcf0e4; color: #1a5c35; }
+    .badge-amber { background: #fdefc6; color: #7a4a00; }
+    .badge-red { background: #fde0e0; color: #8a1c1c; }
+    .badge-blue { background: #ddeeff; color: #1a4a8a; }
+    .badge-gray { background: var(--bg-secondary); color: var(--text-secondary); border: 0.5px solid var(--border); }
+
+    @media (prefers-color-scheme: dark) {
+      .badge-green { background: #0d3020; color: #6ee09a; }
+      .badge-amber { background: #2a1e00; color: #f0c060; }
+      .badge-red { background: #2a0e0e; color: #f08080; }
+      .badge-blue { background: #0a1e3a; color: #80b8f0; }
+    }
+
+    .divider { height: 0.5px; background: var(--border); margin: 1rem 0; }
+    .section-head {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .det-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      padding: 6px 0;
+      border-bottom: 0.5px solid var(--border);
+      line-height: 1.5;
+    }
+    .det-item:last-child { border-bottom: none; }
+    .det-item i { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+    .ic-ok { color: #2d8c4e; }
+    .ic-warn { color: #b37300; }
+    .ic-err { color: #a62c2c; }
+    .ic-info { color: #2a6bbf; }
+
+    .nota-legal {
+      margin-top: 1rem;
+      padding: 10px 14px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      border-left: 2px solid var(--border-md);
+      font-size: 12px;
+      color: var(--text-tertiary);
+      line-height: 1.65;
+    }
+    .nota-legal strong { color: var(--text-secondary); }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: 1; }
+      body { padding: 1rem 0.75rem 3rem; }
+      .card { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div style="margin-bottom: 1.5rem;">
+      <div class="app-header">
+        <div class="app-logo"><i class="ti ti-scale"></i></div>
+        <div>
+          <div class="app-title">PreviCheck</div>
+          <div class="app-sub">Precalificación jubilatoria · Argentina</div>
+        </div>
+      </div>
+      <div class="app-tagline">
+        Herramienta de diagnóstico para abogados/as previsionalistas.<br>
+        Normativa actualizada al 2/6/2026 · No reemplaza el análisis jurídico.
+      </div>
+    </div>
+
+    <!-- Datos personales -->
+    <div class="card">
+      <div class="card-title">Datos del consultante</div>
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label" for="fdn"><i class="ti ti-calendar"></i>Fecha de nacimiento</label>
+          <input type="date" id="fdn" max="2008-06-02" min="1930-01-01">
+        </div>
+        <div class="field">
+          <label class="field-label" for="sexo"><i class="ti ti-user"></i>Sexo registral</label>
+          <select id="sexo">
+            <option value="">Seleccionar...</option>
+            <option value="F">Femenino</option>
+            <option value="M">Masculino</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="aportes"><i class="ti ti-briefcase"></i>Años de aportes declarados</label>
+          <input type="number" id="aportes" min="0" max="50" placeholder="0" step="0.5">
+        </div>
+        <div class="field">
+          <label class="field-label" for="tipoap"><i class="ti ti-file-text"></i>Tipo de aportes</label>
+          <select id="tipoap">
+            <option value="">Seleccionar...</option>
+            <option value="dep">Relación de dependencia</option>
+            <option value="aut">Autónomo</option>
+            <option value="mono">Monotributo</option>
+            <option value="mix">Mixto</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="hijos"><i class="ti ti-heart"></i>Hijos/as (nacidos con vida)</label>
+          <input type="number" id="hijos" min="0" max="20" placeholder="0" step="1">
+        </div>
+        <div class="field">
+          <label class="field-label" for="cajatipo"><i class="ti ti-building-bank"></i>Sistema previsional</label>
+          <select id="cajatipo">
+            <option value="">Seleccionar...</option>
+            <option value="anses">Nacional (ANSES / SIPA)</option>
+            <option value="prov">Caja provincial</option>
+            <option value="prof">Caja profesional</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Situación especial -->
+    <div class="card">
+      <div class="card-title">Situación especial</div>
+      <div class="check-group" id="situacion-group">
+        <label class="check-item">
+          <input type="checkbox" id="beneficio"> Ya cobra un beneficio previsional
+        </label>
+        <label class="check-item">
+          <input type="checkbox" id="discapacidad"> Tiene hijos/as con discapacidad
+        </label>
+        <label class="check-item">
+          <input type="checkbox" id="auh"> Hijos/as beneficiarios/as de AUH (12+ meses)
+        </label>
+      </div>
+    </div>
+
+    <!-- Tareas diferenciales -->
+    <div class="card">
+      <div class="card-title">Tareas diferenciales</div>
+      <div class="check-group" id="tareas-group">
+        <label class="check-item"><input type="checkbox" value="insalubre"> Tareas insalubres / riesgosas (Dto. 4257/68 y ss.)</label>
+        <label class="check-item"><input type="checkbox" value="penosa"> Tareas penosas o determinantes de agotamiento prematuro</label>
+        <label class="check-item"><input type="checkbox" value="docente"> Docente (incluyendo frente a alumnos)</label>
+        <label class="check-item"><input type="checkbox" value="minero"> Minería / construcción</label>
+        <label class="check-item"><input type="checkbox" value="transporte"> Transporte (ferroviario, colectivos, aeronáutico)</label>
+        <label class="check-item"><input type="checkbox" value="salud"> Salud / laboratorio</label>
+        <label class="check-item"><input type="checkbox" value="ninguna"> Sin tareas diferenciales</label>
+      </div>
+    </div>
+
+    <button class="btn-calcular" onclick="calcular()">
+      <i class="ti ti-traffic-cone"></i>
+      Calcular diagnóstico
+    </button>
+
+    <!-- Resultado -->
+    <div class="resultado" id="resultado" style="margin-top: 1.5rem;"></div>
+
+    <div class="app-footer">
+      PreviCheck · Uso exclusivo profesional · Normativa base: Ley 24.241, Dto. 475/2021, Ley 24.476<br>
+      Moratoria Ley 27.705 vencida el 23/3/2025 · No reemplaza asesoramiento jurídico
+    </div>
+
+  </div>
+
+  <script>
+    // Interactividad de checks
+    document.querySelectorAll('.check-item').forEach(item => {
+      const inp = item.querySelector('input');
+      inp.addEventListener('change', () => {
+        item.classList.toggle('selected', inp.checked);
+        if (inp.value === 'ninguna' && inp.checked) {
+          document.querySelectorAll('#tareas-group input:not([value="ninguna"])').forEach(x => {
+            x.checked = false;
+            x.closest('.check-item').classList.remove('selected');
+          });
+        } else if (inp.type === 'checkbox' && inp.checked && inp.value !== 'ninguna') {
+          const ning = document.querySelector('input[value="ninguna"]');
+          if (ning) { ning.checked = false; ning.closest('.check-item').classList.remove('selected'); }
+        }
+      });
+    });
+
+    function getEdad(fdn) {
+      const hoy = new Date();
+      const nac = new Date(fdn);
+      let edad = hoy.getFullYear() - nac.getFullYear();
+      const m = hoy.getMonth() - nac.getMonth();
+      if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+      return edad;
+    }
+
+    function calcular() {
+      const fdn = document.getElementById('fdn').value;
+      const sexo = document.getElementById('sexo').value;
+      const aportesRaw = parseFloat(document.getElementById('aportes').value) || 0;
+      const tipoap = document.getElementById('tipoap').value;
+      const hijos = parseInt(document.getElementById('hijos').value) || 0;
+      const cajatipo = document.getElementById('cajatipo').value;
+      const beneficio = document.getElementById('beneficio').checked;
+      const discapacidad = document.getElementById('discapacidad').checked;
+      const auh = document.getElementById('auh').checked;
+
+      if (!fdn || !sexo || !cajatipo) {
+        alert('Por favor completá fecha de nacimiento, sexo registral y sistema previsional.');
+        return;
+      }
+
+      const edad = getEdad(fdn);
+      const tareas = Array.from(document.querySelectorAll('#tareas-group input:checked')).map(x => x.value);
+
+      let aportes = aportesRaw;
+      let aportesExtra = [];
+
+      const edadJub = sexo === 'F' ? 60 : 65;
+      const edadPUAM = 65;
+      const aportesReq = 30;
+
+      // Reconocimiento por tareas de cuidado (Decreto 475/2021) — solo sexo F
+      if (sexo === 'F' && hijos > 0) {
+        const extraBase = hijos;
+        const extraDisc = discapacidad ? hijos : 0;
+        const extraAUH = auh ? hijos * 2 : 0;
+        const totalExtra = extraBase + extraDisc + extraAUH;
+        aportesExtra.push({ label: 'Reconocimiento tareas de cuidado (Dto. 475/2021)', value: totalExtra });
+        aportes = Math.min(aportes + totalExtra, aportesReq);
+      }
+
+      // Compensación por excedente de edad: 2 años de edad extra = 1 año de servicio (art. 25 Ley 24.241)
+      let compEdad = 0;
+      const nacYear = new Date(fdn).getFullYear();
+      const añoHasta1993 = 1993;
+      const añoDesde18 = nacYear + 18;
+      const periodosDisp24476 = Math.max(0, añoHasta1993 - añoDesde18);
+
+      // Régimen diferencial
+      const esDif = tareas.some(t => ['insalubre','penosa','minero','transporte','salud','docente'].includes(t));
+      let edadDif = null;
+      let aportesReqDif = aportesReq;
+      if (esDif) {
+        if (tareas.includes('insalubre')) { edadDif = sexo === 'F' ? 52 : 55; }
+        else if (tareas.includes('penosa') || tareas.includes('minero')) { edadDif = sexo === 'F' ? 55 : 57; }
+        else if (tareas.includes('transporte')) { edadDif = sexo === 'F' ? 55 : 57; }
+        else if (tareas.includes('salud')) { edadDif = sexo === 'F' ? 55 : 57; }
+        else if (tareas.includes('docente')) { edadDif = sexo === 'F' ? 57 : 60; aportesReqDif = 25; }
+      }
+
+      const edadEfectiva = (esDif && edadDif) ? edadDif : edadJub;
+      const reqEfectivo = (esDif && tareas.includes('docente')) ? aportesReqDif : aportesReq;
+
+      if (edad > edadEfectiva) {
+        compEdad = Math.floor((edad - edadEfectiva) / 2);
+        if (compEdad > 0 && aportes < reqEfectivo) {
+          aportesExtra.push({ label: 'Compensación por excedente de edad (art. 25 Ley 24.241)', value: compEdad });
+          aportes = Math.min(aportes + compEdad, reqEfectivo);
+        }
+      }
+
+      const cumpleEdad = edad >= edadEfectiva;
+      const cumpleAportes = aportes >= reqEfectivo;
+      const faltanAnios = Math.max(0, reqEfectivo - aportes).toFixed(1);
+      const faltaEdad = Math.max(0, edadEfectiva - edad);
+      const puedePUAM = edad >= edadPUAM;
+
+      let color, titulo, subtitulo, items = [], badges = [], vias = [];
+
+      if (cajatipo === 'prov' || cajatipo === 'prof') {
+        color = 'amarillo';
+        titulo = 'Análisis particular requerido';
+        subtitulo = `Los regímenes ${cajatipo === 'prov' ? 'provinciales' : 'profesionales'} tienen normativa propia. Se requiere verificación específica de la caja.`;
+        items.push({ ic: 'ic-warn', icon: 'ti-alert-circle', txt: `Aporta a una ${cajatipo === 'prov' ? 'caja provincial' : 'caja profesional'} con reglas autónomas. Consultar normativa específica.` });
+        if (cajatipo === 'prov') items.push({ ic: 'ic-info', icon: 'ti-info-circle', txt: 'Verificar posible incompatibilidad o complementación con ANSES (convenios de reciprocidad, Ley 17.262 y/o Ley 22.241).' });
+        badges.push({ cls: 'badge-amber', txt: 'Caja no nacional' });
+      } else if (beneficio) {
+        color = 'amarillo';
+        titulo = 'Beneficio previo registrado';
+        subtitulo = 'La compatibilidad depende del tipo de beneficio y la actividad en curso.';
+        items.push({ ic: 'ic-warn', icon: 'ti-alert-circle', txt: 'Verificar compatibilidad e incompatibilidad según art. 34 Ley 24.241 y normas modificatorias.' });
+        badges.push({ cls: 'badge-amber', txt: 'Analizar compatibilidad' });
+      } else if (cumpleEdad && cumpleAportes) {
+        color = 'verde';
+        titulo = 'Reúne requisitos básicos';
+        subtitulo = esDif
+          ? `Cumple con el régimen diferencial (${tareas.filter(t => t !== 'ninguna').join(', ')})`
+          : `Edad (${edad} años) y aportes (${aportes.toFixed(1)} años) verificados.`;
+        items.push({ ic: 'ic-ok', icon: 'ti-circle-check', txt: `Edad cumplida: ${edad} años (mínimo: ${edadEfectiva} años)` });
+        items.push({ ic: 'ic-ok', icon: 'ti-circle-check', txt: `Aportes suficientes: ${aportes.toFixed(1)} años (mínimo: ${reqEfectivo} años)` });
+        if (tipoap === 'mono') items.push({ ic: 'ic-warn', icon: 'ti-alert-circle', txt: 'Verificar que los aportes como monotributista sean computables y que el SIPA registre todos los períodos.' });
+        aportesExtra.forEach(e => items.push({ ic: 'ic-info', icon: 'ti-plus', txt: `${e.label}: +${e.value} año(s) computado(s)` }));
+        badges.push({ cls: 'badge-green', txt: '✓ Jubilación ordinaria' });
+        if (esDif) badges.push({ cls: 'badge-blue', txt: 'Régimen diferencial' });
+        vias.push('Jubilación ordinaria — art. 19 Ley 24.241');
+      } else if (!cumpleEdad && cumpleAportes) {
+        color = 'amarillo';
+        titulo = `Aportes suficientes — falta ${faltaEdad} año(s) de edad`;
+        subtitulo = `Tiene ${aportes.toFixed(1)} años de aportes pero no alcanzó la edad mínima de ${edadEfectiva} años.`;
+        items.push({ ic: 'ic-ok', icon: 'ti-circle-check', txt: `Aportes: ${aportes.toFixed(1)} años — requisito cubierto` });
+        items.push({ ic: 'ic-warn', icon: 'ti-clock', txt: `Edad: ${edad} años — faltan ${faltaEdad} año(s) para los ${edadEfectiva} requeridos` });
+        aportesExtra.forEach(e => items.push({ ic: 'ic-info', icon: 'ti-plus', txt: `${e.label}: +${e.value} año(s) computado(s)` }));
+        badges.push({ cls: 'badge-amber', txt: 'Falta edad' });
+        vias.push(`Jubilación ordinaria en aprox. ${faltaEdad} año(s) — art. 19 Ley 24.241`);
+      } else if (cumpleEdad && !cumpleAportes) {
+        color = 'amarillo';
+        titulo = `Requiere análisis — faltan ${faltanAnios} año(s) de aportes`;
+        subtitulo = 'Cumple la edad mínima pero los aportes son insuficientes. Existen vías alternativas a evaluar.';
+        items.push({ ic: 'ic-ok', icon: 'ti-circle-check', txt: `Edad cumplida: ${edad} años (mínimo: ${edadEfectiva} años)` });
+        items.push({ ic: 'ic-warn', icon: 'ti-alert-circle', txt: `Aportes: ${aportesRaw.toFixed(1)} años declarados (mínimo: ${reqEfectivo} años — faltan ${faltanAnios})` });
+        aportesExtra.forEach(e => items.push({ ic: 'ic-info', icon: 'ti-plus', txt: `${e.label}: +${e.value} año(s) computado(s)` }));
+        if (compEdad > 0) items.push({ ic: 'ic-info', icon: 'ti-arrows-up-down', txt: `Compensación por excedente de edad ya aplicada: +${compEdad} año(s)` });
+        if (periodosDisp24476 > 0) {
+          vias.push(`Moratoria Ley 24.476 (vigente): puede regularizar hasta ~${periodosDisp24476} año(s) de períodos hasta sept. 1993`);
+          badges.push({ cls: 'badge-amber', txt: 'Moratoria Ley 24.476' });
+        }
+        if (puedePUAM && parseFloat(faltanAnios) > 0) {
+          vias.push('PUAM: 80% haber mínimo a partir de 65 años — sin pensión por viudez');
+          badges.push({ cls: 'badge-gray', txt: 'PUAM posible' });
+        }
+        if (parseFloat(faltanAnios) > 0 && !periodosDisp24476 && !puedePUAM) {
+          items.push({ ic: 'ic-warn', icon: 'ti-alert-circle', txt: 'La moratoria Ley 27.705 venció el 23/3/2025 y no fue prorrogada. La Ley 24.476 cubre solo hasta sept. 1993.' });
+        }
+        if (!vias.length) vias.push('Continuar aportando hasta completar el requisito');
+      } else {
+        if (edad < 60) {
+          color = 'rojo';
+          titulo = 'No reúne condiciones todavía';
+          subtitulo = `Faltan ${faltaEdad} año(s) de edad y ${faltanAnios} año(s) de aportes.`;
+          items.push({ ic: 'ic-err', icon: 'ti-x', txt: `Edad: ${edad} años (mínimo: ${edadEfectiva} años — faltan ${faltaEdad})` });
+          items.push({ ic: 'ic-err', icon: 'ti-x', txt: `Aportes: ${aportesRaw.toFixed(1)} años declarados (faltan ${faltanAnios})` });
+          aportesExtra.forEach(e => items.push({ ic: 'ic-info', icon: 'ti-plus', txt: `${e.label}: +${e.value} año(s) (se computarán al arribar a la edad jubilatoria)` }));
+          badges.push({ cls: 'badge-red', txt: 'Sin requisitos aún' });
+          vias.push(`Continuar aportando · Próxima revisión al cumplir ${edadEfectiva} años`);
+          if (sexo === 'F' && hijos > 0) vias.push('El reconocimiento por tareas de cuidado (Dto. 475/2021) se aplicará al momento de la solicitud');
+        } else {
+          color = 'amarillo';
+          titulo = 'En edad — aportes insuficientes';
+          subtitulo = `Faltan ${faltanAnios} año(s) de aportes. Evaluar vías alternativas.`;
+          items.push({ ic: 'ic-warn', icon: 'ti-clock', txt: `Edad: ${edad} años ✓` });
+          items.push({ ic: 'ic-err', icon: 'ti-alert-circle', txt: `Aportes declarados: ${aportesRaw.toFixed(1)} años (faltan ${faltanAnios})` });
+          aportesExtra.forEach(e => items.push({ ic: 'ic-info', icon: 'ti-plus', txt: `${e.label}: +${e.value} año(s) computado(s)` }));
+          if (periodosDisp24476 > 0) vias.push(`Moratoria Ley 24.476: regularizar hasta ${periodosDisp24476} período(s) hasta sept. 1993`);
+          if (puedePUAM) vias.push('PUAM: alternativa al 80% del haber mínimo a partir de los 65 años');
+          badges.push({ cls: 'badge-amber', txt: 'Análisis necesario' });
+        }
+      }
+
+      // Construir HTML de resultado
+      const dotIcon = color === 'verde' ? 'ti-circle-check' : color === 'amarillo' ? 'ti-alert-triangle' : 'ti-circle-x';
+      const barClass = `sem-${color}`;
+
+      let html = `
+        <div class="semaforo-bar ${barClass}">
+          <div class="dot dot-${color}"><i class="ti ${dotIcon}"></i></div>
+          <div>
+            <div class="sem-title">${titulo}</div>
+            <div class="sem-sub">${subtitulo}</div>
+          </div>
+        </div>
+        <div class="details-panel">
+          ${badges.length ? `<div class="badges">${badges.map(b => `<span class="badge ${b.cls}">${b.txt}</span>`).join('')}</div>` : ''}
+          <div class="divider"></div>
+          <div class="section-head">Verificación de requisitos</div>
+          ${items.map(it => `<div class="det-item"><i class="ti ${it.icon} ${it.ic}"></i><span>${it.txt}</span></div>`).join('')}
+      `;
+
+      if (vias.length) {
+        html += `
+          <div class="divider"></div>
+          <div class="section-head">Vías aplicables a evaluar</div>
+          ${vias.map(v => `<div class="det-item"><i class="ti ti-arrow-right ic-info"></i><span>${v}</span></div>`).join('')}
+        `;
+      }
+
+      html += `
+          <div class="nota-legal">
+            <strong>Aviso profesional:</strong> Este diagnóstico es una precalificación orientativa basada en los datos declarados. No reemplaza el análisis jurídico individualizado. La normativa puede variar en función de regímenes especiales, certificaciones de servicios, historial de aportes SIPA y decisiones administrativas de ANSES. <strong>Normativa base:</strong> Ley 24.241, Dto. 475/2021, Ley 24.476. Moratoria Ley 27.705 vencida el 23/3/2025 y no prorrogada.
+          </div>
+        </div>
+      `;
+
+      const res = document.getElementById('resultado');
+      res.innerHTML = html;
+      res.classList.add('visible');
+      res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
+</body>
+</html>
